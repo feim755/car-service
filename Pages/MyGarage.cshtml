@@ -1,0 +1,70 @@
+@page
+@model MyGarageModel
+@{
+    ViewData["Title"] = "My garage";
+    var c = Model.Customer;
+}
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-house-gear"></i> My garage</h1>
+        <p class="text-muted mb-0">Your cars and everything we have done on them.</p>
+    </div>
+</div>
+
+@if (c == null)
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> There is no customer with the email <strong>@User.Identity?.Name</strong> yet.
+        When you bring your car to the service, we register you with this email and your cars appear here.
+    </div>
+}
+else
+{
+    <p>Hello, <strong>@c.FirstName</strong>! You have @c.Cars.Count car(s) with us.</p>
+    @foreach (var car in c.Cars.OrderBy(x => x.Make))
+    {
+        var repairs = car.Repairs.OrderByDescending(r => r.DateIn).ToList();
+        var open = repairs.FirstOrDefault(r => r.Status == RepairStatus.Pending || r.Status == RepairStatus.InProgress);
+        <div class="card garage-card mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                    <h2 class="h5 mb-0">@car.Make @car.Model <span class="plate small align-middle">@car.LicensePlate</span></h2>
+                    <span class="text-muted small">@car.Year · @car.FuelType.DisplayName() · @car.Mileage.ToString("N0") km</span>
+                </div>
+                @if (open != null)
+                {
+                    <div class="text-end">
+                        <partial name="_StatusBadge" model="open.Status" />
+                        <div class="small text-muted">@open.Description</div>
+                    </div>
+                }
+                else
+                {
+                    <span class="badge text-bg-success"><i class="bi bi-check-lg"></i> No open repairs</span>
+                }
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Date in</th><th>Work</th><th>Mechanic</th><th>Status</th><th class="text-end">Total</th></tr></thead>
+                    <tbody>
+                        @foreach (var r in repairs)
+                        {
+                            <tr>
+                                <td class="text-nowrap">@r.DateIn.ToString("dd MMM yyyy")</td>
+                                <td><a asp-page="/Repairs/Details" asp-route-id="@r.Id">@r.Description</a></td>
+                                <td>@r.Mechanic?.FullName</td>
+                                <td><partial name="_StatusBadge" model="r.Status" /></td>
+                                <td class="text-end text-nowrap">@r.TotalCost.ToString("N2") €</td>
+                            </tr>
+                        }
+                        @if (!repairs.Any())
+                        {
+                            <tr><td colspan="5" class="text-muted">No repairs yet.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

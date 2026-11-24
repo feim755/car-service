@@ -1,0 +1,34 @@
+@model Mechanic
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="FirstName" class="form-label"></label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="LastName" class="form-label"></label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Specialty" class="form-label"></label>
+        <select asp-for="Specialty" class="form-select" asp-items="Html.GetEnumSelectList<Specialty>()"></select>
+        <span asp-validation-for="Specialty" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" placeholder="0888 123 456" />
+        <span asp-validation-for="Phone" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="HireDate" class="form-label"></label>
+        <input asp-for="HireDate" class="form-control" />
+        <span asp-validation-for="HireDate" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="HourlyRate" class="form-label">Hourly rate (€)</label>
+        <input asp-for="HourlyRate" class="form-control" type="number" step="0.01" min="1" />
+        <span asp-validation-for="HourlyRate" class="text-danger small"></span>
+    </div>
+</div>

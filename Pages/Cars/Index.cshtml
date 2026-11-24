@@ -1,0 +1,91 @@
+@page
+@model CarService.Pages.Cars.IndexModel
+@{
+    ViewData["Title"] = "Cars";
+    var isAdmin = User.IsInRole(SeedData.AdminRole);
+    SortHeaderModel H(string label, string field) => new(label, field, Model.SortOrder, Model.Filters);
+}
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-car-front"></i> Cars</h1>
+        <p class="text-muted mb-0">Every car registered in the workshop.</p>
+    </div>
+    @if (isAdmin)
+    {
+        <a asp-page="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New car</a>
+    }
+</div>
+
+<form method="get" class="card filter-card">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label" for="search">Search</label>
+            <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Make, model or plate" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="fuel">Fuel</label>
+            <select id="fuel" name="fuel" class="form-select" asp-for="Fuel" asp-items="Html.GetEnumSelectList<FuelType>()">
+                <option value="">All fuels</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="ownerId">Owner</label>
+            <select id="ownerId" name="ownerId" class="form-select" asp-items="Model.Owners">
+                <option value="">All owners</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <input type="hidden" name="sortOrder" value="@Model.SortOrder" />
+            <button type="submit" class="btn btn-dark flex-fill" title="Filter"><i class="bi bi-funnel"></i></button>
+            <a asp-page="./Index" class="btn btn-outline-secondary" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </div>
+</form>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th><partial name="_SortHeader" model='H("Car", "car")' /></th>
+                    <th><partial name="_SortHeader" model='H("Plate", "plate")' /></th>
+                    <th><partial name="_SortHeader" model='H("Year", "year")' /></th>
+                    <th>Fuel</th>
+                    <th class="text-end"><partial name="_SortHeader" model='H("Mileage", "mileage")' /></th>
+                    <th><partial name="_SortHeader" model='H("Owner", "owner")' /></th>
+                    <th class="text-end">Repairs</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Cars)
+                {
+                    var car = row.Car;
+                    <tr>
+                        <td class="fw-semibold">@car.Make @car.Model</td>
+                        <td><span class="plate">@car.LicensePlate</span></td>
+                        <td>@car.Year</td>
+                        <td>@car.FuelType.DisplayName()</td>
+                        <td class="text-end">@car.Mileage.ToString("N0") km</td>
+                        <td><a asp-page="/Customers/Details" asp-route-id="@car.CustomerId">@row.OwnerName</a></td>
+                        <td class="text-end">@row.RepairCount</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-page="./Details" asp-route-id="@car.Id" class="btn btn-sm btn-outline-primary" title="Car and repairs"><i class="bi bi-eye"></i></a>
+                            @if (isAdmin)
+                            {
+                                <a asp-page="./Edit" asp-route-id="@car.Id" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a asp-page="./Delete" asp-route-id="@car.Id" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Cars.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">No cars match your search.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" model='PagerModel.From(Model.Cars, Model.SortOrder, Model.Filters, "cars")' />

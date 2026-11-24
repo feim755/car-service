@@ -1,0 +1,31 @@
+@page
+@model CarService.Pages.Parts.DeleteModel
+@{
+    ViewData["Title"] = "Remove part";
+    var p = Model.Part;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="/Repairs/Index">Repairs</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Repairs/Details" asp-route-id="@p.RepairId">Repair #@p.RepairId</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Remove part</li>
+    </ol>
+</nav>
+<h1 class="mb-3">Remove part</h1>
+
+<div class="card form-card">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Part</dt><dd class="col-sm-9">@p.Name</dd>
+        <dt class="col-sm-3">Quantity</dt><dd class="col-sm-9">@p.Quantity</dd>
+        <dt class="col-sm-3">Unit price</dt><dd class="col-sm-9">@p.UnitPrice.ToString("N2") €</dd>
+        <dt class="col-sm-3">Total</dt><dd class="col-sm-9">@p.Total.ToString("N2") €</dd>
+        <dt class="col-sm-3">Repair</dt><dd class="col-sm-9">#@p.RepairId · @p.Repair?.Car?.Title</dd>
+    </dl>
+    <div class="alert alert-danger mt-3 mb-0"><i class="bi bi-trash"></i> Remove this part from the repair?</div>
+    <form method="post" class="form-actions">
+        <input type="hidden" name="id" value="@p.Id" />
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Remove</button>
+        <a asp-page="/Repairs/Details" asp-route-id="@p.RepairId" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

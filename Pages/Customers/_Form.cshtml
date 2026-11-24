@@ -1,0 +1,38 @@
+@model Customer
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="FirstName" class="form-label"></label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="LastName" class="form-label"></label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" placeholder="0888 123 456" />
+        <span asp-validation-for="Phone" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="City" class="form-label"></label>
+        <input asp-for="City" class="form-control" list="city-list" />
+        <datalist id="city-list">
+            <option value="Sofia"></option><option value="Plovdiv"></option><option value="Varna"></option>
+            <option value="Burgas"></option><option value="Ruse"></option><option value="Stara Zagora"></option>
+        </datalist>
+        <span asp-validation-for="City" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="RegisteredOn" class="form-label"></label>
+        <input asp-for="RegisteredOn" class="form-control" />
+        <span asp-validation-for="RegisteredOn" class="text-danger small"></span>
+    </div>
+</div>

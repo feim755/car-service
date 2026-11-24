@@ -1,0 +1,11 @@
+@model RepairStatus
+@{
+    var (css, icon) = Model switch
+    {
+        RepairStatus.Pending => ("text-bg-secondary", "bi-hourglass"),
+        RepairStatus.InProgress => ("text-bg-warning", "bi-gear"),
+        RepairStatus.Completed => ("text-bg-success", "bi-check-lg"),
+        _ => ("text-bg-light border", "bi-x-lg"),
+    };
+}
+<span class="badge @css status-badge"><i class="bi @icon"></i> @Model.DisplayName()</span>

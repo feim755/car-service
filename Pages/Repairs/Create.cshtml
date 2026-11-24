@@ -1,0 +1,25 @@
+@page
+@model CarService.Pages.Repairs.CreateModel
+@{
+    ViewData["Title"] = "New repair";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="./Index">Repairs</a></li>
+        <li class="breadcrumb-item active" aria-current="page">New</li>
+    </ol>
+</nav>
+<h1 class="mb-3">New repair</h1>
+
+<form method="post" class="card form-card">
+    <partial name="_Form" for="Repair" />
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+        <a asp-page="./Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

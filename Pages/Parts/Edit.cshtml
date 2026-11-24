@@ -1,0 +1,27 @@
+@page
+@model CarService.Pages.Parts.EditModel
+@{
+    ViewData["Title"] = "Edit part";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="/Repairs/Index">Repairs</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Repairs/Details" asp-route-id="@Model.Part.RepairId">Repair #@Model.Part.RepairId</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit part</li>
+    </ol>
+</nav>
+<h1 class="mb-3">Edit part</h1>
+
+<form method="post" class="card form-card">
+    <input type="hidden" asp-for="Part.Id" />
+    <partial name="_Form" for="Part" />
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+        <a asp-page="/Repairs/Details" asp-route-id="@Model.Part.RepairId" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

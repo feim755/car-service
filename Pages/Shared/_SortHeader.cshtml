@@ -1,0 +1,17 @@
+@model SortHeaderModel
+<a asp-page="@(ViewContext.RouteData.Values["page"] as string)" class="sort-link @(Model.IsAscending || Model.IsDescending ? "active" : "")" asp-all-route-data="Model.RouteValues()"
+   title="Sort by @Model.Label.ToLower()">
+    @Model.Label
+    @if (Model.IsAscending)
+    {
+        <i class="bi bi-caret-up-fill"></i>
+    }
+    else if (Model.IsDescending)
+    {
+        <i class="bi bi-caret-down-fill"></i>
+    }
+    else
+    {
+        <i class="bi bi-chevron-expand text-muted"></i>
+    }
+</a>

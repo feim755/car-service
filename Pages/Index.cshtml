@@ -1,0 +1,135 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole(SeedData.AdminRole);
+}
+
+<section class="hero">
+    <div>
+        <h1>Car Service</h1>
+        <p class="lead mb-0">Customers, their cars, our mechanics and every repair in one place.</p>
+    </div>
+    @if (!signedIn)
+    {
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-warning btn-lg"><i class="bi bi-box-arrow-in-right"></i> Log in</a>
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-light btn-lg">Register</a>
+        </div>
+    }
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-3 col-6"><div class="card stat stat-lg"><span><i class="bi bi-people"></i> Customers</span><strong>@Model.Customers</strong></div></div>
+    <div class="col-lg-3 col-6"><div class="card stat stat-lg"><span><i class="bi bi-car-front"></i> Cars</span><strong>@Model.Cars</strong></div></div>
+    <div class="col-lg-3 col-6"><div class="card stat stat-lg"><span><i class="bi bi-person-gear"></i> Mechanics</span><strong>@Model.Mechanics</strong></div></div>
+    <div class="col-lg-3 col-6"><div class="card stat stat-lg stat-accent"><span><i class="bi bi-gear"></i> Open repairs</span><strong>@Model.OpenRepairs</strong></div></div>
+</div>
+
+<h2 class="h5 mb-3">Go to</h2>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <a asp-page="/Mechanics/Index" class="card tile">
+            <i class="bi bi-person-gear"></i>
+            <div><strong>Mechanics</strong><span>Our team, specialties and hourly rates. Open to everyone.</span></div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-page="/Repairs/Index" class="card tile @(signedIn ? "" : "locked")">
+            <i class="bi bi-tools"></i>
+            <div><strong>Repairs</strong><span>Repair orders with status, mechanic, parts and cost.</span></div>
+            @if (!signedIn) { <em class="bi bi-lock"></em> }
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-page="/Cars/Index" class="card tile @(signedIn ? "" : "locked")">
+            <i class="bi bi-car-front"></i>
+            <div><strong>Cars</strong><span>All cars with owner, mileage and service history.</span></div>
+            @if (!signedIn) { <em class="bi bi-lock"></em> }
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-page="/Customers/Index" class="card tile @(signedIn ? "" : "locked")">
+            <i class="bi bi-people"></i>
+            <div><strong>Customers</strong><span>Car owners and their contact details.</span></div>
+            @if (!signedIn) { <em class="bi bi-lock"></em> }
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-page="/MyGarage" class="card tile @(signedIn ? "" : "locked")">
+            <i class="bi bi-house-gear"></i>
+            <div><strong>My garage</strong><span>Your own cars and their repairs.</span></div>
+            @if (!signedIn) { <em class="bi bi-lock"></em> }
+        </a>
+    </div>
+    <div class="col-md-4">
+        @if (signedIn)
+        {
+            <a asp-area="Identity" asp-page="/Account/Manage/Index" class="card tile">
+                <i class="bi bi-person-circle"></i>
+                <div><strong>My account</strong><span>Change your email or password.</span></div>
+            </a>
+        }
+        else
+        {
+            <a asp-area="Identity" asp-page="/Account/Register" class="card tile">
+                <i class="bi bi-person-plus"></i>
+                <div><strong>Register</strong><span>Create an account to see repairs and your cars.</span></div>
+            </a>
+        }
+    </div>
+</div>
+
+@if (signedIn)
+{
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h5 mb-0">Latest repairs</h2>
+                <a asp-page="/Repairs/Index" class="small">All repairs <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="card table-card">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th>Date in</th><th>Car</th><th>Mechanic</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var r in Model.LatestRepairs)
+                            {
+                                <tr>
+                                    <td class="text-nowrap">@r.DateIn.ToString("dd MMM yyyy")</td>
+                                    <td>@r.Car?.Make @r.Car?.Model <span class="plate small">@r.Car?.LicensePlate</span></td>
+                                    <td>@r.Mechanic?.FullName</td>
+                                    <td><partial name="_StatusBadge" model="r.Status" /></td>
+                                    <td class="text-end"><a asp-page="/Repairs/Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-right"></i></a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <h2 class="h5 mb-2">This year</h2>
+            <div class="card stat stat-lg mb-3"><span><i class="bi bi-cash-stack"></i> Completed repairs revenue</span><strong>@Model.RevenueThisYear.ToString("N2") €</strong></div>
+            @if (isAdmin)
+            {
+                <div class="card p-3">
+                    <strong class="mb-2">Quick actions</strong>
+                    <div class="d-grid gap-2">
+                        <a asp-page="/Repairs/Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New repair</a>
+                        <a asp-page="/Customers/Create" class="btn btn-outline-primary"><i class="bi bi-person-plus"></i> New customer</a>
+                        <a asp-page="/Cars/Create" class="btn btn-outline-primary"><i class="bi bi-car-front"></i> New car</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-light border">
+        <i class="bi bi-info-circle"></i> Demo accounts: <strong>admin@carservice.bg</strong> / Admin123! (administrator),
+        <strong>ivan.petrov@mail.bg</strong> / User123! (registered user).
+    </div>
+}

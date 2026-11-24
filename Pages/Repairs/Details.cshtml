@@ -1,0 +1,103 @@
+@page
+@model CarService.Pages.Repairs.DetailsModel
+@{
+    var r = Model.Repair;
+    ViewData["Title"] = $"Repair #{r.Id}";
+    var isAdmin = User.IsInRole(SeedData.AdminRole);
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="./Index">Repairs</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Repair #@r.Id</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1>Repair #@r.Id <partial name="_StatusBadge" model="r.Status" /></h1>
+        <p class="text-muted mb-0">@r.Description</p>
+    </div>
+    @if (isAdmin)
+    {
+        <div class="d-flex gap-2">
+            <a asp-page="./Edit" asp-route-id="@r.Id" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Edit</a>
+            <a asp-page="./Delete" asp-route-id="@r.Id" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Delete</a>
+        </div>
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100 info-card">
+            <div class="row g-0">
+                <div class="col-sm-6 p-3 border-end-sm">
+                    <div class="info-label">Car</div>
+                    <a asp-page="/Cars/Details" asp-route-id="@r.CarId" class="fw-semibold">@r.Car?.Make @r.Car?.Model</a>
+                    <div><span class="plate small">@r.Car?.LicensePlate</span> · @r.Car?.Mileage.ToString("N0") km</div>
+                    <div class="info-label mt-3">Owner</div>
+                    <a asp-page="/Customers/Details" asp-route-id="@r.Car?.CustomerId">@r.Car?.Customer?.FullName</a>
+                    <div class="small text-muted">@r.Car?.Customer?.Phone</div>
+                </div>
+                <div class="col-sm-6 p-3">
+                    <div class="info-label">Mechanic</div>
+                    <a asp-page="/Mechanics/Details" asp-route-id="@r.MechanicId" class="fw-semibold">@r.Mechanic?.FullName</a>
+                    <div class="small text-muted">@r.Mechanic?.Specialty · @r.Mechanic?.HourlyRate.ToString("0.00") € / hour</div>
+                    <div class="info-label mt-3">Dates</div>
+                    <div>In: @r.DateIn.ToString("dd MMM yyyy")</div>
+                    <div>Out: @(r.DateOut?.ToString("dd MMM yyyy") ?? "—")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100 cost-card">
+            <div class="info-label mb-2">Cost</div>
+            <div class="d-flex justify-content-between"><span>Labour (@r.LaborHours.ToString("0.#") h)</span><span>@r.LaborCost.ToString("N2") €</span></div>
+            <div class="d-flex justify-content-between"><span>Parts (@r.Parts.Count)</span><span>@r.PartsCost.ToString("N2") €</span></div>
+            <hr />
+            <div class="d-flex justify-content-between fs-5 fw-bold"><span>Total</span><span>@r.TotalCost.ToString("N2") €</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0"><i class="bi bi-box-seam"></i> Parts used</h2>
+    @if (isAdmin)
+    {
+        <a asp-page="/Parts/Create" asp-route-repairId="@r.Id" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Add part</a>
+    }
+</div>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Part</th><th class="text-end">Quantity</th><th class="text-end">Unit price</th><th class="text-end">Total</th>@if (isAdmin){<th></th>}</tr></thead>
+            <tbody>
+                @foreach (var p in r.Parts.OrderBy(p => p.Name))
+                {
+                    <tr>
+                        <td>@p.Name</td>
+                        <td class="text-end">@p.Quantity</td>
+                        <td class="text-end">@p.UnitPrice.ToString("N2") €</td>
+                        <td class="text-end fw-semibold">@p.Total.ToString("N2") €</td>
+                        @if (isAdmin)
+                        {
+                            <td class="text-end text-nowrap">
+                                <a asp-page="/Parts/Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary" title="Edit part"><i class="bi bi-pencil"></i></a>
+                                <a asp-page="/Parts/Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger" title="Remove part"><i class="bi bi-trash"></i></a>
+                            </td>
+                        }
+                    </tr>
+                }
+                @if (!r.Parts.Any())
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">No parts used in this repair.</td></tr>
+                }
+            </tbody>
+            @if (r.Parts.Any())
+            {
+                <tfoot><tr><th colspan="3">Parts total</th><th class="text-end">@r.PartsCost.ToString("N2") €</th>@if (isAdmin){<th></th>}</tr></tfoot>
+            }
+        </table>
+    </div>
+</div>

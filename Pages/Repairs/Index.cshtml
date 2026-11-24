@@ -1,0 +1,112 @@
+@page
+@model CarService.Pages.Repairs.IndexModel
+@{
+    ViewData["Title"] = "Repairs";
+    var isAdmin = User.IsInRole(SeedData.AdminRole);
+    SortHeaderModel H(string label, string field) => new(label, field, Model.SortOrder, Model.Filters);
+    var total = Model.StatusCounts.Values.Sum();
+}
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-tools"></i> Repairs</h1>
+        <p class="text-muted mb-0">Repair orders, the mechanic responsible and their cost.</p>
+    </div>
+    @if (isAdmin)
+    {
+        <a asp-page="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New repair</a>
+    }
+</div>
+
+<div class="status-tabs mb-3">
+    <a asp-page="./Index" class="status-tab @(Model.Status == null ? "active" : "")">All <span>@total</span></a>
+    @foreach (var st in Enum.GetValues<RepairStatus>())
+    {
+        <a asp-page="./Index" asp-route-status="@st" class="status-tab @(Model.Status == st ? "active" : "")">
+            @st.DisplayName() <span>@(Model.StatusCounts.TryGetValue(st, out var n) ? n : 0)</span>
+        </a>
+    }
+</div>
+
+<form method="get" class="card filter-card">
+    <div class="row g-2 align-items-end">
+        <div class="col-lg-3 col-md-6">
+            <label class="form-label" for="search">Search</label>
+            <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Work, plate, make" />
+        </div>
+        <div class="col-lg-2 col-md-6">
+            <label class="form-label" for="status">Status</label>
+            <select id="status" name="status" class="form-select" asp-for="Status" asp-items="Html.GetEnumSelectList<RepairStatus>()">
+                <option value="">Any status</option>
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-6">
+            <label class="form-label" for="mechanicId">Mechanic</label>
+            <select id="mechanicId" name="mechanicId" class="form-select" asp-items="Model.Mechanics">
+                <option value="">Any mechanic</option>
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label" for="from">Date in from</label>
+            <input id="from" name="from" type="date" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label" for="to">to</label>
+            <input id="to" name="to" type="date" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-lg-1 col-md-6 d-flex gap-2">
+            <input type="hidden" name="sortOrder" value="@Model.SortOrder" />
+            <button type="submit" class="btn btn-dark flex-fill" title="Filter"><i class="bi bi-funnel"></i></button>
+            <a asp-page="./Index" class="btn btn-outline-secondary" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </div>
+</form>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th><partial name="_SortHeader" model='H("Date in", "date")' /></th>
+                    <th><partial name="_SortHeader" model='H("Car", "car")' /></th>
+                    <th>Work</th>
+                    <th><partial name="_SortHeader" model='H("Mechanic", "mechanic")' /></th>
+                    <th><partial name="_SortHeader" model='H("Status", "status")' /></th>
+                    <th class="text-end"><partial name="_SortHeader" model='H("Hours", "hours")' /></th>
+                    <th class="text-end">Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Repairs)
+                {
+                    <tr>
+                        <td class="text-nowrap">@r.DateIn.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <div class="fw-semibold">@r.Car?.Make @r.Car?.Model</div>
+                            <span class="plate small">@r.Car?.LicensePlate</span>
+                        </td>
+                        <td>@r.Description</td>
+                        <td>@r.Mechanic?.FullName</td>
+                        <td><partial name="_StatusBadge" model="r.Status" /></td>
+                        <td class="text-end">@r.LaborHours.ToString("0.#")</td>
+                        <td class="text-end text-nowrap fw-semibold">@r.TotalCost.ToString("N2") €</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-page="./Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary" title="Details and parts"><i class="bi bi-eye"></i></a>
+                            @if (isAdmin)
+                            {
+                                <a asp-page="./Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a asp-page="./Delete" asp-route-id="@r.Id" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Repairs.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">No repairs match your filters.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" model='PagerModel.From(Model.Repairs, Model.SortOrder, Model.Filters, "repairs")' />

@@ -1,0 +1,50 @@
+@model Car
+@{
+    var owners = ViewData["Owners"] as Microsoft.AspNetCore.Mvc.Rendering.SelectList;
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="CustomerId" class="form-label"></label>
+        <select asp-for="CustomerId" class="form-select" asp-items="owners">
+            <option value="">— choose the owner —</option>
+        </select>
+        <span asp-validation-for="CustomerId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="LicensePlate" class="form-label"></label>
+        <input asp-for="LicensePlate" class="form-control text-uppercase" placeholder="CA 1234 AB" />
+        <span asp-validation-for="LicensePlate" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Make" class="form-label"></label>
+        <input asp-for="Make" class="form-control" list="make-list" />
+        <datalist id="make-list">
+            <option value="Audi"></option><option value="BMW"></option><option value="Dacia"></option><option value="Ford"></option>
+            <option value="Hyundai"></option><option value="Mercedes-Benz"></option><option value="Opel"></option><option value="Peugeot"></option>
+            <option value="Renault"></option><option value="Skoda"></option><option value="Tesla"></option><option value="Toyota"></option>
+            <option value="Volkswagen"></option>
+        </datalist>
+        <span asp-validation-for="Make" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Model" class="form-label"></label>
+        <input asp-for="Model" class="form-control" />
+        <span asp-validation-for="Model" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Year" class="form-label"></label>
+        <input asp-for="Year" class="form-control" type="number" min="1950" max="2027" />
+        <span asp-validation-for="Year" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="FuelType" class="form-label"></label>
+        <select asp-for="FuelType" class="form-select" asp-items="Html.GetEnumSelectList<FuelType>()"></select>
+        <span asp-validation-for="FuelType" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Mileage" class="form-label"></label>
+        <input asp-for="Mileage" class="form-control" type="number" min="0" />
+        <span asp-validation-for="Mileage" class="text-danger small"></span>
+    </div>
+</div>

@@ -1,0 +1,32 @@
+@model PagerModel
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+    <span class="text-muted small">
+        @if (Model.TotalCount == 0)
+        {
+            <text>No @Model.ItemName found</text>
+        }
+        else
+        {
+            <text>Showing @Model.FirstItem–@Model.LastItem of @Model.TotalCount @Model.ItemName</text>
+        }
+    </span>
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Pages">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.PageIndex <= 1 ? "disabled" : "")">
+                    <a class="page-link" asp-page="@(ViewContext.RouteData.Values["page"] as string)" asp-all-route-data="Model.RouteValues(Model.PageIndex - 1)" aria-label="Previous page">&laquo; Previous</a>
+                </li>
+                @for (var i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                        <a class="page-link" asp-page="@(ViewContext.RouteData.Values["page"] as string)" asp-all-route-data="Model.RouteValues(i)">@i</a>
+                    </li>
+                }
+                <li class="page-item @(Model.PageIndex >= Model.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-page="@(ViewContext.RouteData.Values["page"] as string)" asp-all-route-data="Model.RouteValues(Model.PageIndex + 1)" aria-label="Next page">Next &raquo;</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>

@@ -1,0 +1,83 @@
+@page
+@model CarService.Pages.Customers.IndexModel
+@{
+    ViewData["Title"] = "Customers";
+    var isAdmin = User.IsInRole(SeedData.AdminRole);
+    SortHeaderModel H(string label, string field) => new(label, field, Model.SortOrder, Model.Filters);
+}
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-people"></i> Customers</h1>
+        <p class="text-muted mb-0">Car owners served by the workshop.</p>
+    </div>
+    @if (isAdmin)
+    {
+        <a asp-page="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New customer</a>
+    }
+</div>
+
+<form method="get" class="card filter-card">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label" for="search">Search</label>
+            <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Name, email or phone" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="city">City</label>
+            <select id="city" name="city" class="form-select" asp-items="Model.Cities">
+                <option value="">All cities</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <input type="hidden" name="sortOrder" value="@Model.SortOrder" />
+            <button type="submit" class="btn btn-dark flex-fill"><i class="bi bi-funnel"></i> Filter</button>
+            <a asp-page="./Index" class="btn btn-outline-secondary" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </div>
+</form>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th><partial name="_SortHeader" model='H("Name", "name")' /></th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th><partial name="_SortHeader" model='H("City", "city")' /></th>
+                    <th><partial name="_SortHeader" model='H("Customer since", "since")' /></th>
+                    <th class="text-end"><partial name="_SortHeader" model='H("Cars", "cars")' /></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Customers)
+                {
+                    var c = row.Customer;
+                    <tr>
+                        <td class="fw-semibold">@c.FullName</td>
+                        <td>@c.Phone</td>
+                        <td>@c.Email</td>
+                        <td>@c.City</td>
+                        <td>@c.RegisteredOn.ToString("dd MMM yyyy")</td>
+                        <td class="text-end">@row.CarCount</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-page="./Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary" title="Details and cars"><i class="bi bi-eye"></i></a>
+                            @if (isAdmin)
+                            {
+                                <a asp-page="./Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a asp-page="./Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Customers.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">No customers match your search.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" model='PagerModel.From(Model.Customers, Model.SortOrder, Model.Filters, "customers")' />
